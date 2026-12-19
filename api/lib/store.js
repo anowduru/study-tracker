@@ -51,8 +51,11 @@ function makeStore(env) {
       }
     },
     async cleanExpiredSessions(now) {
-      const filter = odata`PartitionKey eq ${"auth"} and expiresAt le ${now}`;
+      const filter = odata`PartitionKey eq ${"auth"}`;
       for await (const entity of client.listEntities({ queryOptions: { filter } })) {
+        // Compare millisecond timestamps locally; unsuffixed OData integers are Int32.
+        if (!entity.rowKey.startsWith("session") || typeof entity.expiresAt !== "number" ||
+            entity.expiresAt > now) continue;
         try {
           await client.deleteEntity("auth", entity.rowKey, { etag: entity.etag });
         } catch (error) {
