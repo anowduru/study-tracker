@@ -3,6 +3,10 @@
 A small personal tracker for the 180-day Azure / AI architect plan:
 180 daily checklists, 40 mock questions, notes, start date, progress totals, and JSON export.
 
+Days 1-28 keep the original pace. Days 29-180 add a separate one-hour TypeScript/React/Next.js
+block: weekdays become 3 study hours, weekend days 4 hours. See `content/frontend.md`.
+The extra 152 checkboxes preserve existing progress records and add no runtime dependencies or hosting services.
+
 ## Deploy
 
 **Use the hosted GitHub Actions deployment described at the top of [DEPLOY.md](DEPLOY.md).**
@@ -64,6 +68,7 @@ The preview server is not included in the API deployment and its test credential
 ## Updating the plan
 
 Edit `content\plan.md`, keeping the sequential Day 1-180 and Q1-Q40 structure.
+Edit `content\frontend.md` for the additional daily frontend tasks (Days 29-180).
 Run `npm run build`, the checks/tests, commit the changes, and run the GitHub deployment workflow again.
 Progress keys depend on day/question numbers: do not renumber them if you want to preserve their meaning.
 Changing wording does not erase stored progress.

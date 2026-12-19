@@ -22,8 +22,10 @@ function validateRecord(key, value) {
     return hasOnlyKeys(value, ["startDate"]) && validDate(value.startDate);
   }
   if (/^day(00[1-9]|0[1-9]\d|1[0-7]\d|180)$/.test(key)) {
-    return hasOnlyKeys(value, [...TASKS, "notes"]) &&
+    const supportsFrontend = Number(key.slice(3)) >= 29;
+    return hasOnlyKeys(value, [...TASKS, "notes", ...(supportsFrontend ? ["studyC"] : [])]) &&
       TASKS.every(task => typeof value[task] === "boolean") &&
+      (!Object.hasOwn(value, "studyC") || typeof value.studyC === "boolean") &&
       typeof value.notes === "string" && value.notes.length <= MAX_NOTES;
   }
   if (/^mock(00[1-9]|0[1-3]\d|040)$/.test(key)) {

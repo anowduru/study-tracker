@@ -15,7 +15,11 @@ Approved lab environment and spending limit: __________
 - Weekdays: A = 45 min; B = 65 min; Close = 10 min. Total: 2 hours.
 - Saturdays: A = 60 min; B = 90 min; Close = 30 min. Total: 3 hours.
 - Sundays: A = 60 min; B = 60 min; Close = 60 min. Use Close for 30 min of behavioral/leadership practice and 30 min of weekly review.
-- The full plan is 25 complete weeks plus five weekdays: approximately 410 study hours.
+- These original architecture blocks total approximately 410 study hours.
+- Days 1-28 keep the original pace. From Day 29, add Frontend C (60 minutes daily): TypeScript, React, and Next.js.
+- From Week 5, total study time is 3 hours on weekdays and 4 hours on weekend days (23 hours/week).
+- The additional frontend track contributes 152 hours, bringing the complete 180-day plan to approximately 562 study hours.
+- The daily Frontend C tasks are listed in the frontend companion appended to the downloadable checklist and integrated into each applicable day in the web tracker.
 - Daily habits are additional to study time: 10,000 steps, 45 min exercise, 30 min devotional rituals.
 - Exercise steps count toward 10,000. Example intensity rhythm: Mon/Wed/Fri strength; Tue/Sat moderate cardio; Thu/Sun easy movement and mobility. Adapt to current fitness.
 - Protect sleep, aiming for 7-9 hours. Spread walks across breaks and after meals.
@@ -2033,7 +2037,8 @@ Check current Microsoft credential names and exam objectives before selecting an
 
 ## Weekly progress tracker
 
-Count habits independently. A and B are two study blocks per day; Close is review time within the daily allocation.
+Count habits independently. This table tracks the original A/B blocks; Close is review time within the original daily allocation.
+Track Frontend C separately in the web tracker from Day 29 (seven additional blocks per full week and five in the final week).
 
 | Week | Steps days | Exercise days | Devotional days | Study blocks | Evidence / next adjustment |
 |---|---|---|---|---|---|

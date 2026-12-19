@@ -1,4 +1,4 @@
-import { taskIds, dayKey, mockKey, emptyDay, emptyMock, dateForDay, currentDay, totals } from "./utils.mjs";
+import { dayKey, mockKey, emptyDay, emptyMock, dateForDay, currentDay, totals } from "./utils.mjs";
 
 const $ = id => document.getElementById(id);
 const state = { plan: null, records: new Map(), drafts: new Map(), signedIn: false, pending: 0 };
@@ -56,10 +56,11 @@ function controls() {
 }
 
 function stats() {
-  const count = totals(state.records);
+  const count = totals(state.records, state.plan?.days ?? []);
   $("total-progress").textContent = `${count.percent}%`;
   $("progress-bar").value = count.checked;
-  $("study-progress").textContent = `${count.study} / 360`;
+  $("progress-bar").max = count.taskTotal || 1;
+  $("study-progress").textContent = `${count.study} / ${count.studyTotal}`;
   $("habit-progress").textContent = `${count.habits} / 540`;
   $("mock-progress").textContent = `${count.mocks} / 40`;
 }
@@ -122,7 +123,7 @@ function renderDays() {
     const value = state.records.get(dayKey(day.number))?.value ?? emptyDay();
     return (!week || day.week === week) &&
       (!query || `${day.section} ${day.tasks.map(task => task.text).join(" ")}`.toLowerCase().includes(query)) &&
-      (!onlyIncomplete || !taskIds.every(id => value[id]));
+      (!onlyIncomplete || !day.tasks.every(task => value[task.id]));
   });
   $("days").replaceChildren();
   $("day-summary").textContent = `${visible.length} days shown. ${state.signedIn ? "Checkboxes save immediately; notes use Save notes." : "Log in to save progress."}`;
@@ -132,7 +133,7 @@ function renderDays() {
     const card = element("article", undefined, "day-card");
     card.id = `day-${day.number}`;
     card.dataset.key = key;
-    card.classList.toggle("complete", taskIds.every(id => value[id]));
+    card.classList.toggle("complete", day.tasks.every(task => value[task.id]));
     const header = element("div", undefined, "card-header");
     const heading = element("div");
     heading.append(element("h2", `Day ${day.number}`), element("p", day.section, "muted"));
@@ -154,14 +155,14 @@ function renderDays() {
         const previous = state.records.get(key)?.value ?? emptyDay();
         for (const [id, input] of inputs) input.checked = previous[id];
       }
-      card.classList.toggle("complete", taskIds.every(id => (state.records.get(key)?.value ?? emptyDay())[id]));
+      card.classList.toggle("complete", day.tasks.every(task => (state.records.get(key)?.value ?? emptyDay())[task.id]));
       lockCard(card, false);
     };
     for (const task of day.tasks) {
       const label = element("label", undefined, "task");
       const input = element("input");
       input.type = "checkbox";
-      input.checked = value[task.id];
+      input.checked = value[task.id] === true;
       input.dataset.task = task.id;
       input.addEventListener("change", save);
       inputs.set(task.id, input);

@@ -28,7 +28,8 @@ test("built plan preserves all days, tasks, and mock guidance", () => {
   assert.equal(plan.questions.length, 40);
   for (let i = 0; i < 180; i++) {
     assert.equal(plan.days[i].number, i + 1);
-    assert.equal(plan.days[i].tasks.length, 6);
+    assert.equal(plan.days[i].tasks.length, i < 28 ? 6 : 7);
+    assert.equal(plan.days[i].tasks.some(task => task.id === "studyC"), i >= 28);
     assert.ok(plan.days[i].tasks.every(task => task.id && task.text));
   }
   assert.ok(plan.questions.every(question => question.prompt && question.followups && question.criteria));
@@ -41,6 +42,11 @@ test("record validation rejects bad keys, dates, payloads, and oversized notes",
   assert.equal(validateRecord("day001", { ...day(), steps: "true" }), false);
   assert.equal(validateRecord("day001", { ...day(), notes: "x".repeat(4001) }), false);
   assert.equal(validateRecord("day001", { ...day(), extra: "hidden" }), false);
+  assert.equal(validateRecord("day029", day()), true);
+  assert.equal(validateRecord("day029", { ...day(), studyC: true }), true);
+  assert.equal(validateRecord("day180", { ...day(), studyC: false }), true);
+  assert.equal(validateRecord("day029", { ...day(), studyC: "true" }), false);
+  assert.equal(validateRecord("day028", { ...day(), studyC: true }), false);
   assert.equal(validateRecord("settings", { startDate: "2027-02-29" }), false);
   assert.equal(validateRecord("settings", { startDate: "2028-02-29" }), true);
   assert.equal(validateRecord("mock040", { practiced: true, score: 3, notes: "" }), true);
@@ -103,12 +109,22 @@ test("dates span DST and year boundaries; progress measures separate study and h
   assert.equal(dateForDay("2028-02-28", 3), "2028-03-01");
   assert.equal(currentDay("2027-01-04", new Date(2027, 0, 5, 23)), 2);
   assert.equal(currentDay("2027-01-04", new Date(2026, 0, 1)), 1);
+  const plan = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "plan.json")));
   const counts = totals(new Map([
     ["day001", { value: { ...day(), steps: true, studyA: true } }],
+    ["day029", { value: { ...day(), studyB: true, studyC: true } }],
+    ["day030", { value: day() }],
     ["mock001", { value: { practiced: true } }]
-  ]));
-  assert.equal(counts.checked, 2);
+  ]), plan.days);
+  assert.equal(counts.checked, 4);
   assert.equal(counts.habits, 1);
-  assert.equal(counts.study, 1);
+  assert.equal(counts.study, 3);
   assert.equal(counts.mocks, 1);
+  assert.equal(counts.taskTotal, 1232);
+  assert.equal(counts.studyTotal, 512);
+  const complete = new Map(plan.days.map(item => [
+    `day${String(item.number).padStart(3, "0")}`,
+    { value: Object.fromEntries(item.tasks.map(task => [task.id, true])) }
+  ]));
+  assert.equal(totals(complete, plan.days).percent, 100);
 });

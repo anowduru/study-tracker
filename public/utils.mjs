@@ -17,14 +17,24 @@ export function currentDay(start, today = new Date()) {
   return Math.max(1, Math.min(180, Math.floor((midnight - Date.parse(`${start}T00:00:00Z`)) / 86400000) + 1));
 }
 
-export function totals(records) {
+export function totals(records, days) {
   let checked = 0, study = 0, habits = 0, mocks = 0;
-  for (const [key, record] of records) {
-    if (key.startsWith("day")) {
-      for (const task of taskIds) if (record.value[task]) checked++;
-      study += Number(record.value.studyA) + Number(record.value.studyB);
-      habits += Number(record.value.steps) + Number(record.value.exercise) + Number(record.value.devotional);
-    } else if (key.startsWith("mock") && record.value.practiced) mocks++;
+  let taskTotal = 0, studyTotal = 0;
+  for (const day of days) {
+    const value = records.get(dayKey(day.number))?.value ?? {};
+    for (const task of day.tasks) {
+      taskTotal++;
+      const complete = value[task.id] === true;
+      if (complete) checked++;
+      if (["studyA", "studyB", "studyC"].includes(task.id)) {
+        studyTotal++;
+        if (complete) study++;
+      }
+      if (["steps", "exercise", "devotional"].includes(task.id) && complete) habits++;
+    }
   }
-  return { checked, study, habits, mocks, percent: Math.round(checked / 1080 * 100) };
+  for (const [key, record] of records) {
+    if (key.startsWith("mock") && record.value.practiced) mocks++;
+  }
+  return { checked, study, habits, mocks, taskTotal, studyTotal, percent: taskTotal ? Math.round(checked / taskTotal * 100) : 0 };
 }

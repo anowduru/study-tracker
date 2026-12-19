@@ -81,6 +81,40 @@ test("two devices cannot silently overwrite the same record; failed saves roll b
   } finally { await first.close(); await second.close(); }
 });
 
+test("frontend starts on Day 29, preserves old progress, and saves independently", async ({ page }) => {
+  await login(page);
+  expect(await page.locator("#day-1 [data-task=studyC]").count()).toBe(0);
+  await page.locator("#week").selectOption("5");
+  await expect(page.locator("#day-29 [data-task=studyC]")).toBeVisible();
+  await page.locator("#day-29 [data-task=steps]").check();
+  await expect(page.locator("#day-29 .save-status")).toHaveText("Saved");
+  // Simulate a saved record written before the frontend field existed.
+  const legacyStatus = await page.evaluate(async () => {
+    const saved = await fetch("/api/progress");
+    const record = (await saved.json()).records.find(item => item.key === "day029");
+    delete record.value.studyC;
+    const legacy = await fetch("/api/progress", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Tracker-Request": "1" },
+      body: JSON.stringify({ key: record.key, value: record.value, etag: record.etag })
+    });
+    return legacy.status;
+  });
+  expect(legacyStatus).toBe(200);
+  await page.reload();
+  await page.locator("#week").selectOption("5");
+  await expect(page.locator("#day-29 [data-task=steps]")).toBeChecked();
+  await expect(page.locator("#day-29 [data-task=studyC]")).not.toBeChecked();
+  await page.locator("#day-29 [data-task=studyC]").check();
+  await expect(page.locator("#day-29 .save-status")).toHaveText("Saved");
+  await page.reload();
+  await page.locator("#week").selectOption("5");
+  await expect(page.locator("#day-29 [data-task=studyC]")).toBeChecked();
+  await expect(page.locator("#day-29 [data-task=steps]")).toBeChecked();
+  await expect(page.locator("#study-progress")).toContainText("/ 512");
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+});
+
 test("mobile layout is usable without horizontal overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
