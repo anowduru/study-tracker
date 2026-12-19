@@ -9,6 +9,19 @@ const { PREVIEW_PASSWORD } = require("./fixture.cjs");
 const day = () => ({ steps: false, exercise: false, devotional: false, studyA: false, studyB: false, review: false, notes: "" });
 const headers = { "content-type": "application/json", "x-tracker-request": "1" };
 
+test("API deployment dependencies cannot link recursively to the parent project", () => {
+  const root = path.join(__dirname, "..");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "api", "package.json")));
+  const lock = JSON.parse(fs.readFileSync(path.join(root, "api", "package-lock.json")));
+  assert.deepEqual(lock.packages[""].dependencies, manifest.dependencies);
+  for (const version of Object.values(manifest.dependencies)) {
+    assert.doesNotMatch(version, /^(file:|link:|workspace:|\.{1,2}[\\/])/);
+  }
+  for (const [name, entry] of Object.entries(lock.packages)) {
+    assert.notEqual(entry.link, true, `Linked dependency: ${name}`);
+    assert.ok(!name.startsWith(".."), `Parent package entry: ${name}`);
+  }
+});
 test("built plan preserves all days, tasks, and mock guidance", () => {
   const plan = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "plan.json")));
   assert.equal(plan.days.length, 180);

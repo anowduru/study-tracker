@@ -17,8 +17,13 @@ try {
     $app = ($raw -join "`n") | ConvertFrom-Json
     if ($app.sku.name -ne 'Free') { throw 'This package expects the Free plan. Review the app tier and cost before proceeding.' }
     if (-not (Test-Path -LiteralPath '.\public\plan.json')) { throw 'Built plan is missing. Extract the complete ZIP.' }
-    & npm ci --prefix api --omit=dev --no-audit --no-fund
-    if ($LASTEXITCODE -ne 0) { throw 'API dependency installation failed.' }
+    Push-Location (Join-Path $PSScriptRoot 'api')
+    try {
+        & npm ci --omit=dev --no-audit --no-fund
+        if ($LASTEXITCODE -ne 0) { throw 'API dependency installation failed.' }
+    } finally { Pop-Location }
+    & node scripts/check.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'API packaging validation failed.' }
     $token = & az staticwebapp secrets list --name $AppName --resource-group $ResourceGroup --query properties.apiKey --output tsv
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($token)) { throw 'Could not obtain the deployment token.' }
     $env:SWA_CLI_DEPLOYMENT_TOKEN = ($token -join '').Trim()

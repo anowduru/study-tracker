@@ -2,7 +2,9 @@
 
 ## Recommended deployment: hosted GitHub Actions
 
-The Windows SWA deployment helper used excessive memory in the previous local attempt.
+The previous package accidentally linked the API to its parent project through a `file:..`
+dependency. This produced recursive packaging and excessive memory use. The corrected package
+removes that dependency and validates the manifest, lockfile, and installed dependency links.
 Do not repeat `Deploy.ps1` on the affected laptop. Use the included hosted Linux workflow instead.
 This avoids using the laptop's memory for deployment; it does not guarantee a successful cloud deployment.
 
@@ -17,7 +19,9 @@ This avoids using the laptop's memory for deployment; it does not guarantee a su
 5. Open GitHub Actions -> Deploy study tracker -> Run workflow -> select `main`.
 6. Wait for the deployment job to succeed, then perform the login/save/refresh checks in Step 7 below.
 
-The workflow regenerates the learning-plan assets, runs source/API checks, and deploys `public` plus `api`.
+The workflow regenerates the learning-plan assets, runs source/API checks, installs production
+dependencies from inside `api`, checks for recursive links, and deploys `public` plus `api`.
+Both build-skip flags are set because the frontend and Node API dependencies are prepared explicitly.
 It is manual-only: pushing a commit does not automatically deploy. GitHub Actions usage is separate
 from Azure credits; review the included runner allowance for your GitHub account.
 Redeploying the app does not delete Table Storage progress.
