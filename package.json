@@ -1,0 +1,19 @@
+{
+  "name": "azure-study-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight personal Azure architect study tracker",
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test test/*.test.cjs",
+    "test:browser": "playwright test",
+    "preview": "node scripts/preview.cjs",
+    "check": "node scripts/check.cjs",
+    "package": "powershell -NoProfile -File scripts/Package.ps1"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "azurite": "3.38.0"
+  }
+}

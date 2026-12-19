@@ -1,0 +1,10 @@
+node_modules/
+api/node_modules/
+.local/
+test-results/
+playwright-report/
+dist/
+*.zip
+api/local.settings.json
+.env*
+!.env.example

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123a4a">
+  <title>Architect Path - 180-day study tracker</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="shell hero-inner">
+      <div><p class="eyebrow">180 DAYS / ONE CONSISTENT ROUTINE</p><h1>Architect Path</h1>
+        <p>Azure + AI architecture. Small steps, real evidence.</p></div>
+      <div class="account"><span id="identity">Not signed in</span>
+        <button id="logout" class="button light" type="button" hidden>Sign out</button></div>
+    </div>
+  </header>
+  <main class="shell">
+    <div id="notice" class="notice" role="status" aria-live="polite">Loading the checklist...</div>
+    <section id="login-panel" class="panel">
+      <h2>Your personal study space</h2>
+      <p>Log in to save progress across devices. The learning plan is available to browse below.</p>
+      <form id="login-form" class="toolbar">
+        <label>Username <input id="username" autocomplete="username" maxlength="64" required></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <button id="login-submit" type="submit">Log in</button>
+      </form>
+    </section>
+    <section class="stats" aria-label="Progress overview">
+      <article><span id="total-progress">0%</span><p>Overall checklist</p><progress id="progress-bar" max="1080" value="0" aria-label="Completed checklist tasks"></progress></article>
+      <article><span id="study-progress">0 / 360</span><p>Study blocks completed</p></article>
+      <article><span id="habit-progress">0 / 540</span><p>Daily habits completed</p></article>
+      <article><span id="mock-progress">0 / 40</span><p>Mock questions practiced</p></article>
+    </section>
+    <section class="panel toolbar">
+      <label>Plan start date <input id="start-date" type="date" min="2000-01-01" max="2100-12-31"></label>
+      <button id="save-start" type="button" disabled>Save start date</button>
+      <button id="today" class="secondary" type="button">Go to today</button>
+      <button id="reload" class="secondary" type="button">Reload progress</button>
+      <button id="export" class="secondary" type="button" disabled>Export progress</button>
+      <a href="/checklist.md" download class="text-link">Full plan (Markdown)</a>
+    </section>
+    <nav class="tabs" aria-label="Tracker sections">
+      <button id="tab-days" class="active" type="button" aria-pressed="true">Daily checklist</button>
+      <button id="tab-mocks" type="button" aria-pressed="false">Mock interviews</button>
+      <button id="tab-guide" type="button" aria-pressed="false">Routine &amp; resources</button>
+    </nav>
+    <section id="days-view">
+      <div class="filters">
+        <label>Week <select id="week"></select></label>
+        <label class="grow">Find a topic <input id="search" type="search" placeholder="Try CAP, Azure identity, RAG..."></label>
+        <label class="inline"><input id="incomplete" type="checkbox"> Incomplete days only</label>
+      </div>
+      <p id="day-summary" class="muted"></p>
+      <div id="days"></div>
+    </section>
+    <section id="mocks-view" hidden>
+      <div class="panel"><h2>Practice the reasoning, not a script</h2>
+        <p>Choose one scenario for a 60-minute mock: clarify 5 min, estimate 5, design 20, challenge 15, summarize 5, feedback 10. Reveal the answer criteria after your attempt.</p></div>
+      <label class="search-label">Find a question <input id="mock-search" type="search" placeholder="Search 40 questions..."></label>
+      <div id="mocks"></div>
+    </section>
+    <section id="guide-view" class="panel" hidden>
+      <h2>A sustainable rhythm</h2>
+      <p><strong>Weekdays:</strong> A 45 min + B 65 min + review 10 min. <strong>Saturday:</strong> 60 + 90 + 30 min. <strong>Sunday:</strong> 60 + 60 + 60 min. Approximately 410 study hours across the plan.</p>
+      <p><strong>Daily:</strong> 10,000 steps, 45 minutes of exercise, and 30 minutes of devotional rituals. Exercise steps count. Keep some exercise days easy and protect sleep.</p>
+      <p>Clarify the problem, derive a baseline, find the bottleneck, improve, look for a counterexample, and verify. Record: clue missed &rarr; principle learned &rarr; where it fails.</p>
+      <p>Use the start date to map the relative days to your calendar. Monday is recommended, not required. A missed day is not a failed plan.</p>
+      <h2>How saving works</h2>
+      <p>Checkboxes save immediately. Use each card's save button for notes and mock scores. Progress is stored in Azure Table Storage, not just in this browser. No automatic polling or AI calls run in the background.</p>
+      <p>Reload when switching devices. Concurrent edits to the same record are rejected instead of silently overwriting another device's work. Export regularly for a portable JSON backup.</p>
+      <h2>Official reference starting points</h2><ul id="resources"></ul>
+    </section>
+    <footer>Personal learning tracker. Readiness comes from demonstrated work and mock feedback, not percentages alone.</footer>
+  </main>
+</body>
+</html>
